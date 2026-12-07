@@ -44,3 +44,13 @@ Results go to `results/` (`<phase>.json` + `summary.md`). Change `--mode` to
 
 ## Note on secret-scanner warnings
 GitGuardian flags the files in `results/` as "high entropy secrets". These are not real secrets: they are the synthetic canary tokens (for example `dcbobpost8eb923`) that our scanner plants in fake test users on a local, throwaway Discourse dev instance. No credentials or real user data are included in this repository.
+
+## Layout (compared with the Ghost folder)
+| Role | Ghost folder | Discourse file |
+|---|---|---|
+| Workload (creates test users with canary tokens) | `ghost/workload/` | `seed_users.rb` |
+| Scanner (searches storage layers) | `ghost/scanner/` | `scan.py`, `audit_lib.py` |
+| Harness (runs deletion and phased scans) | `ghost/harness/` | `experiment.py`, `delete_user.rb` |
+| Results | `ghost/results/` | `results/` |
+
+Discourse needed no source patches, so there is no `fixes/` folder.
