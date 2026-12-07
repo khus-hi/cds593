@@ -1,0 +1,6 @@
+{
+  "alice": {"post": "canaryalice8post3k", "reply": "canaryalice8reply7x", "profile": "canaryalice8bio2m",
+            "pm": "canaryalice8pm5q", "upload": "canaryalice8file9z"},
+  "bob":   {"post": "canarybob4post6k", "reply": "canarybob4reply1x", "profile": "canarybob4bio8m",
+            "pm": "canarybob4pm3q", "upload": "canarybob4file5z"}
+}
