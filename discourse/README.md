@@ -41,3 +41,6 @@ Results go to `results/` (`<phase>.json` + `summary.md`). Change `--mode` to
 - The control table in `summary.md` (other users' tokens) must stay above 0.
 - `delete_user.rb` calls Discourse's `UserDestroyer` / `UserAnonymizer`. Check the method
   names against `app/services/user_destroyer.rb` in your Discourse version.
+
+## Note on secret-scanner warnings
+GitGuardian flags the files in `results/` as "high entropy secrets". These are not real secrets: they are the synthetic canary tokens (for example `dcbobpost8eb923`) that our scanner plants in fake test users on a local, throwaway Discourse dev instance. No credentials or real user data are included in this repository.
