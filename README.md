@@ -9,7 +9,7 @@ non-compliant retention, or a bug.
 | folder | app | owner |
 |---|---|---|
 | [`ghost/`](ghost/) | Ghost 5 (Node.js + MySQL 8) | Khushi |
-| `discourse/` | Discourse (Rails + PostgreSQL + Redis) | Astika |
+| [`discourse/`](discourse/) | Discourse (Rails + PostgreSQL + Redis) | Astika |
 
 The canary-token format is shared across both apps; see
 [`ghost/workload/canary.py`](ghost/workload/canary.py) (app code `gh` for Ghost, `dc` for Discourse).
