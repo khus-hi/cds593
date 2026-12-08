@@ -1,0 +1,422 @@
+{
+  "phase": "3_after_background_jobs",
+  "started": "2026-12-07 22:08:50",
+  "findings": [
+    {
+      "layer": "postgres",
+      "location": "public.topics.excerpt (first col = 32)",
+      "token": "dccarolpostde19a7",
+      "label": "carol/post",
+      "detail": "This post contains dccarolpostde19a7 so we can trace it later.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.topics.excerpt (first col = 33)",
+      "token": "dccarolpmd03082",
+      "label": "carol/pm",
+      "detail": "Private message from carol with dccarolpmd03082 inside it.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.topics.excerpt (first col = 34)",
+      "token": "dcalicepost799bc4",
+      "label": "alice/post",
+      "detail": "This post contains dcalicepost799bc4 so we can trace it later.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.topics.excerpt (first col = 35)",
+      "token": "dcalicepma37470",
+      "label": "alice/pm",
+      "detail": "Private message from alice with dcalicepma37470 inside it.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.uploads.original_filename (first col = 13)",
+      "token": "dccarolupload616b11",
+      "label": "carol/upload",
+      "detail": "dccarolupload616b11.png",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.uploads.original_filename (first col = 14)",
+      "token": "dcaliceupload81012c",
+      "label": "alice/upload",
+      "detail": "dcaliceupload81012c.png",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.uploads.original_filename (first col = 15)",
+      "token": "dcbobupload273ffc",
+      "label": "bob/upload",
+      "detail": "dcbobupload273ffc.png",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.posts.raw (first col = 46)",
+      "token": "dccarolreply8ae474",
+      "label": "carol/reply",
+      "detail": "A reply from carol containing dccarolreply8ae474 for tracing.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.posts.cooked (first col = 46)",
+      "token": "dccarolreply8ae474",
+      "label": "carol/reply",
+      "detail": "<p>A reply from carol containing dccarolreply8ae474 for tracing.</p>",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.posts.raw (first col = 47)",
+      "token": "dccarolpmd03082",
+      "label": "carol/pm",
+      "detail": "Private message from carol with dccarolpmd03082 inside it.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.posts.cooked (first col = 47)",
+      "token": "dccarolpmd03082",
+      "label": "carol/pm",
+      "detail": "<p>Private message from carol with dccarolpmd03082 inside it.</p>",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.posts.raw (first col = 49)",
+      "token": "dcalicepost799bc4",
+      "label": "alice/post",
+      "detail": "This post contains dcalicepost799bc4 so we can trace it later.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.posts.cooked (first col = 49)",
+      "token": "dcalicepost799bc4",
+      "label": "alice/post",
+      "detail": "<p>This post contains dcalicepost799bc4 so we can trace it later.</p>",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.posts.raw (first col = 50)",
+      "token": "dcalicereplyb1293b",
+      "label": "alice/reply",
+      "detail": "A reply from alice containing dcalicereplyb1293b for tracing.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.posts.cooked (first col = 50)",
+      "token": "dcalicereplyb1293b",
+      "label": "alice/reply",
+      "detail": "<p>A reply from alice containing dcalicereplyb1293b for tracing.</p>",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.posts.raw (first col = 45)",
+      "token": "dccarolpostde19a7",
+      "label": "carol/post",
+      "detail": "This post contains dccarolpostde19a7 so we can trace it later.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.posts.cooked (first col = 45)",
+      "token": "dccarolpostde19a7",
+      "label": "carol/post",
+      "detail": "<p>This post contains dccarolpostde19a7 so we can trace it later.</p>",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.posts.raw (first col = 51)",
+      "token": "dcalicepma37470",
+      "label": "alice/pm",
+      "detail": "Private message from alice with dcalicepma37470 inside it.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.posts.cooked (first col = 51)",
+      "token": "dcalicepma37470",
+      "label": "alice/pm",
+      "detail": "<p>Private message from alice with dcalicepma37470 inside it.</p>",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.posts.raw (first col = 53)",
+      "token": "dcbobpost78db76",
+      "label": "bob/post",
+      "detail": "This post contains dcbobpost78db76 so we can trace it later.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.posts.cooked (first col = 53)",
+      "token": "dcbobpost78db76",
+      "label": "bob/post",
+      "detail": "<p>This post contains dcbobpost78db76 so we can trace it later.</p>",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.posts.raw (first col = 54)",
+      "token": "dcbobreplyf4a456",
+      "label": "bob/reply",
+      "detail": "A reply from bob containing dcbobreplyf4a456 for tracing.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.posts.cooked (first col = 54)",
+      "token": "dcbobreplyf4a456",
+      "label": "bob/reply",
+      "detail": "<p>A reply from bob containing dcbobreplyf4a456 for tracing.</p>",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.posts.raw (first col = 55)",
+      "token": "dcbobpm0a4d44",
+      "label": "bob/pm",
+      "detail": "Private message from bob with dcbobpm0a4d44 inside it.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.posts.cooked (first col = 55)",
+      "token": "dcbobpm0a4d44",
+      "label": "bob/pm",
+      "detail": "<p>Private message from bob with dcbobpm0a4d44 inside it.</p>",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.post_search_data.search_data (first col = 45)",
+      "token": "dccarolpostde19a7",
+      "label": "carol/post",
+      "detail": "5A 'canari':1A 'carol':4A 'contain':10 'dccarolpostde19a7':11 'feedback':7B 'later':17 'post':9 '",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.post_search_data.raw_data (first col = 45)",
+      "token": "dccarolpostde19a7",
+      "label": "carol/post",
+      "detail": "This post contains dccarolpostde19a7 so we can trace it later.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.post_search_data.search_data (first col = 46)",
+      "token": "dccarolreply8ae474",
+      "label": "carol/reply",
+      "detail": "'canari':1A 'carol':4A,11 'contain':12 'dccarolreply8ae474':13 'feedback':7B 'repli':9 'site':6B '",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.post_search_data.raw_data (first col = 46)",
+      "token": "dccarolreply8ae474",
+      "label": "carol/reply",
+      "detail": "A reply from carol containing dccarolreply8ae474 for tracing.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.post_search_data.search_data (first col = 47)",
+      "token": "dccarolpmd03082",
+      "label": "carol/pm",
+      "detail": "'10394ba0':5A 'carol':4A,9 'dccarolpmd03082':11 'insid':12 'messag':7 'note':2A 'pr",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.post_search_data.raw_data (first col = 47)",
+      "token": "dccarolpmd03082",
+      "label": "carol/pm",
+      "detail": "Private message from carol with dccarolpmd03082 inside it.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.post_search_data.search_data (first col = 49)",
+      "token": "dcalicepost799bc4",
+      "label": "alice/post",
+      "detail": ":5A 'alic':4A 'canari':1A 'contain':10 'dcalicepost799bc4':11 'feedback':7B 'later':17 'post':9 '",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.post_search_data.raw_data (first col = 49)",
+      "token": "dcalicepost799bc4",
+      "label": "alice/post",
+      "detail": "This post contains dcalicepost799bc4 so we can trace it later.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.post_search_data.search_data (first col = 50)",
+      "token": "dcalicereplyb1293b",
+      "label": "alice/reply",
+      "detail": " 'alic':4A,11 'canari':1A 'contain':12 'dcalicereplyb1293b':13 'feedback':7B 'repli':9 'site':6B '",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.post_search_data.raw_data (first col = 50)",
+      "token": "dcalicereplyb1293b",
+      "label": "alice/reply",
+      "detail": "A reply from alice containing dcalicereplyb1293b for tracing.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.post_search_data.search_data (first col = 51)",
+      "token": "dcalicepma37470",
+      "label": "alice/pm",
+      "detail": "'5c3d3af0':5A 'alic':4A,9 'dcalicepma37470':11 'insid':12 'messag':7 'note':2A 'pr",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.post_search_data.raw_data (first col = 51)",
+      "token": "dcalicepma37470",
+      "label": "alice/pm",
+      "detail": "Private message from alice with dcalicepma37470 inside it.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.topic_search_data.raw_data (first col = 32)",
+      "token": "dccarolpostde19a7",
+      "label": "carol/post",
+      "detail": " from carol 877dbe89 This post contains dccarolpostde19a7 so we can trace it later.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.topic_search_data.search_data (first col = 32)",
+      "token": "dccarolpostde19a7",
+      "label": "carol/post",
+      "detail": "5A 'canari':1A 'carol':4A 'contain':8B 'dccarolpostde19a7':9B 'later':15B 'post':7B 'topic':2A 't",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.topic_search_data.raw_data (first col = 33)",
+      "token": "dccarolpmd03082",
+      "label": "carol/pm",
+      "detail": "0394ba0 Private message from carol with dccarolpmd03082 inside it.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.topic_search_data.search_data (first col = 33)",
+      "token": "dccarolpmd03082",
+      "label": "carol/pm",
+      "detail": "'10394ba0':5A 'carol':4A,9B 'dccarolpmd03082':11B 'insid':12B 'messag':7B 'note':2A ",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.topic_search_data.raw_data (first col = 34)",
+      "token": "dcalicepost799bc4",
+      "label": "alice/post",
+      "detail": " from alice 80cbde5b This post contains dcalicepost799bc4 so we can trace it later.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.topic_search_data.search_data (first col = 34)",
+      "token": "dcalicepost799bc4",
+      "label": "alice/post",
+      "detail": ":5A 'alic':4A 'canari':1A 'contain':8B 'dcalicepost799bc4':9B 'later':15B 'post':7B 'topic':2A 't",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.topic_search_data.raw_data (first col = 35)",
+      "token": "dcalicepma37470",
+      "label": "alice/pm",
+      "detail": "c3d3af0 Private message from alice with dcalicepma37470 inside it.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.topic_search_data.search_data (first col = 35)",
+      "token": "dcalicepma37470",
+      "label": "alice/pm",
+      "detail": "'5c3d3af0':5A 'alic':4A,9B 'dcalicepma37470':11B 'insid':12B 'messag':7B 'note':2A ",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.user_histories.details (first col = 54)",
+      "token": "dcbobpost78db76",
+      "label": "bob/post",
+      "detail": "m bob 370bda6e\\nraw: This post contains dcbobpost78db76 so we can trace it later.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.user_histories.details (first col = 55)",
+      "token": "dcbobreplyf4a456",
+      "label": "bob/reply",
+      "detail": "er: 2\\nraw: A reply from bob containing dcbobreplyf4a456 for tracing.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.user_histories.details (first col = 56)",
+      "token": "dcbobpm0a4d44",
+      "label": "bob/pm",
+      "detail": "e83\\nraw: Private message from bob with dcbobpm0a4d44 inside it.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.user_profiles.bio_raw (first col = 2)",
+      "token": "dccarolprofile07489d",
+      "label": "carol/profile",
+      "detail": "About me: dccarolprofile07489d is my bio marker.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.user_profiles.bio_cooked (first col = 2)",
+      "token": "dccarolprofile07489d",
+      "label": "carol/profile",
+      "detail": "<p>About me: dccarolprofile07489d is my bio marker.</p>",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.user_profiles.bio_raw (first col = 5)",
+      "token": "dcaliceprofile7ee162",
+      "label": "alice/profile",
+      "detail": "About me: dcaliceprofile7ee162 is my bio marker.",
+      "phase": "3_after_background_jobs"
+    },
+    {
+      "layer": "postgres",
+      "location": "public.user_profiles.bio_cooked (first col = 5)",
+      "token": "dcaliceprofile7ee162",
+      "label": "alice/profile",
+      "detail": "<p>About me: dcaliceprofile7ee162 is my bio marker.</p>",
+      "phase": "3_after_background_jobs"
+    }
+  ]
+}

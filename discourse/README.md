@@ -53,4 +53,4 @@ GitGuardian flags the files in `results/` as "high entropy secrets". These are n
 | Harness (runs deletion and phased scans) | `ghost/harness/` | `experiment.py`, `delete_user.rb` |
 | Results | `ghost/results/` | `results/` |
 
-Discourse needed no source patches, so there is no `fixes/` folder.
+One fix: `fixes/purge_search_data.patch` clears search rows and the topic excerpt when a post is destroyed. Results before and after are in `results/bob_delete_posts` and `results/bob_after_fix`.

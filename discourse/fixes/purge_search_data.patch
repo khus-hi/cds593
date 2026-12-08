@@ -1,0 +1,28 @@
+diff --git a/lib/post_destroyer.rb b/lib/post_destroyer.rb
+index 6f131d3926e..475f69188ce 100644
+--- a/lib/post_destroyer.rb
++++ b/lib/post_destroyer.rb
+@@ -195,6 +195,15 @@ class PostDestroyer
+   # When a post is properly deleted. Well, it's still soft deleted, but it will no longer
+   # show up in the topic
+   # Permanent option allows to hard delete.
++  # Audit fix: remove the search index rows and topic excerpt of a deleted post
++  def purge_search_data
++    PostSearchData.where(post_id: @post.id).delete_all
++    if @topic && @post.is_first_post?
++      TopicSearchData.where(topic_id: @topic.id).delete_all
++      Topic.where(id: @topic.id).update_all(excerpt: nil)
++    end
++  end
++
+   def perform_delete
+     # All posts in the topic must be force deleted if the first is force
+     # deleted (except @post which is destroyed by current instance).
+@@ -217,6 +226,7 @@ class PostDestroyer
+       trash_user_actions
+       remove_associated_replies
+       remove_associated_notifications
++      purge_search_data
+ 
+       if @user.id != @post.user_id && !@opts[:skip_staff_log]
+         logger = StaffActionLogger.new(@user)
