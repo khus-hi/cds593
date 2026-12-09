@@ -1,0 +1,30 @@
+#!/bin/sh
+# Live demo with readable users: Alice Parker (writer, staff A) and Maya Chen (subscriber, member M).
+#   ./demo.sh setup   fresh Ghost + demo users; prints the admin login and Alice's bio value
+#   (now delete Alice in Ghost admin: Settings > Staff > Alice Parker > ... > Delete user)
+#   ./demo.sh check   scans every layer and shows how much of Alice's data Ghost still holds
+set -e
+cd "$(dirname "$0")"
+OUT=results/demo
+REG=$OUT/registry.json
+
+case "$1" in
+setup)
+  mkdir -p "$OUT"
+  harness/reset.sh
+  DEMO_NAMES=1 python3 workload/run_workload.py populate "$REG"
+  echo
+  echo "Ghost admin: http://localhost:2368/ghost   login: owner@example.com / tq8-Vexl-ruby-Zoom-41"
+  ;;
+check)
+  # Alice was deleted in the browser, so record that in the registry for the report.
+  python3 -c "import json,sys; r=json.load(open(sys.argv[1])); r['deleted']=['a']; json.dump(r, open(sys.argv[1],'w'), indent=2)" "$REG"
+  python3 scanner/scan.py "$REG" after-delete "$OUT/scan.json" >/dev/null
+  python3 scanner/report.py "$REG" "$OUT/scan.json" | grep -E "^Held by|still observable" | sed 's/^/  /'
+  BIO=$(python3 -c "import json,sys; print(next(t for t,m in json.load(open(sys.argv[1]))['tokens'].items() if m['user']=='a' and m['type']=='bi'))" "$REG")
+  echo
+  echo "Next: grep -rl $BIO harness/state/content/data/"
+  ;;
+*)
+  sed -n 2,5p "$0"; exit 1 ;;
+esac

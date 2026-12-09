@@ -10,8 +10,13 @@ Accounts
   members m      member  -> DELETED   (member-account deletion experiment)
           n      member, replies to M and is replied to by M, stays active
           p      member, likes M's comment, stays active
+
+Demo mode (DEMO_NAMES=1) gives the users readable names, e.g. A = "Alice Parker",
+M = "Maya Chen". The name itself then is the user's "nm" canary (unique in a fresh
+run); every other canary keeps the usual token format, so the scanner works unchanged.
 """
 import json
+import os
 import sys
 import time
 
@@ -21,6 +26,21 @@ import requests
 
 OWNER_EMAIL = "owner@example.com"
 PASSWORD = "tq8-Vexl-ruby-Zoom-41"
+
+DEMO = os.environ.get("DEMO_NAMES") == "1"
+# user -> (display name, email prefix)
+DEMO_NAMES = {"a": ("Alice Parker", "alice"), "b": ("Ben Ortiz", "ben"), "m": ("Maya Chen", "maya"),
+              "n": ("Noah Kim", "noah"), "p": ("Priya Shah", "priya")}
+DEMO_RENAMED_M = "Maya R. Chen"   # must not contain "Maya Chen", so the two canaries stay distinct
+
+
+def name_token(reg, user):
+    return reg.token(user, "nm", DEMO_NAMES[user][0] if DEMO else None)
+
+
+def email_for(reg, user):
+    tok = reg.token(user, "em")
+    return f"{DEMO_NAMES[user][1]}.{tok}@example.com" if DEMO else f"{tok}@example.com"
 
 
 def setup_site():
@@ -38,10 +58,8 @@ def setup_site():
 
 
 def invite_staff(owner, reg, user, role_name):
-    email_tok = reg.token(user, "em")
-    name_tok = reg.token(user, "nm")
-    email = f"{email_tok}@example.com"
-    name = f"Test {name_tok}"
+    email = email_for(reg, user)
+    name = name_token(reg, user) if DEMO else f"Test {name_token(reg, user)}"
     roles = owner.get("/roles/?permissions=assign")["roles"]
     role_id = next(r["id"] for r in roles if r["name"] == role_name)
     owner.post("/invites/", {"invites": [{"email": email, "role_id": role_id}]})
@@ -109,8 +127,9 @@ def populate(reg_path):
     # ---------------- members M (to be deleted), N, P ----------------
     members = {}
     for u in ("m", "n", "p"):
-        email = f"{reg.token(u, 'em')}@example.com"
-        mem = Member(email, f"Reader {reg.token(u, 'nm')}", f"https://{reg.token(u, 'rf')}.example.net/")
+        email = email_for(reg, u)
+        name = name_token(reg, u) if DEMO else f"Reader {name_token(reg, u)}"
+        mem = Member(email, name, f"https://{reg.token(u, 'rf')}.example.net/")
         members[u] = mem
         reg.identifier(u, "email", email)
         reg.identifier(u, "member uuid", mem.me["uuid"])
@@ -124,7 +143,8 @@ def populate(reg_path):
         mem.id = row["id"]
         reg.identifier(u, "member id", row["id"])
 
-    m.api("PUT", "/member/", {"name": f"Renamed {reg.token('m', 'un')}"})
+    m.api("PUT", "/member/", {"name": reg.token("m", "un", DEMO_RENAMED_M) if DEMO
+                              else f"Renamed {reg.token('m', 'un')}"})
     owner.put(f"/members/{m.id}/", {"members": [{
         "note": f"Note {reg.token('m', 'nt')}", "labels": [{"name": f"label {reg.token('m', 'lb')}"}]}]})
 
@@ -147,6 +167,9 @@ def populate(reg_path):
     with open(reg_path, "w") as f:
         json.dump(data, f, indent=2)
     print(f"populated: {len(reg.tokens)} tokens, {len(reg.identifiers)} identifiers -> {reg_path}")
+    if DEMO:
+        bio = next(t for t, m in reg.tokens.items() if m["user"] == "a" and m["type"] == "bi")
+        print(f"Alice Parker's bio value: {bio}")
 
 
 def delete(reg_path):

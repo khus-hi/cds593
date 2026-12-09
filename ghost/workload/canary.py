@@ -55,9 +55,11 @@ class Registry:
         self.tokens = {}       # token -> {user, type, desc}
         self.identifiers = {}  # value -> {user, kind}
 
-    def token(self, user, dtype):
+    def token(self, user, dtype, value=None):
+        """New canary token. `value` replaces the generated token with a fixed string
+        (used only for readable demo names, which must still be unique in the run)."""
         assert dtype in DATA_TYPES, dtype
-        tok = f"{PREFIX}{self.app}{user}{dtype}{secrets.token_hex(3)}"
+        tok = value or f"{PREFIX}{self.app}{user}{dtype}{secrets.token_hex(3)}"
         self.tokens[tok] = {"user": user, "type": dtype, "desc": DATA_TYPES[dtype]}
         return tok
 
