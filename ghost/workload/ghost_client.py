@@ -53,8 +53,8 @@ class Staff:
     def delete(self, path, **kw):
         return self._check(self.s.delete(ADMIN + path, **kw))
 
-    def upload_image(self, filename, purpose="image"):
-        files = {"file": (filename, png_bytes(filename), "image/png")}
+    def upload_image(self, filename, purpose="image", data=None):
+        files = {"file": (filename, data or png_bytes(filename), "image/png")}
         r = self.s.post(ADMIN + "/images/upload/", files=files, data={"purpose": purpose})
         return self._check(r)["images"][0]["url"]
 

@@ -3,7 +3,8 @@
 #   ./demo.sh setup   fresh Ghost + demo users; prints the admin login and Alice's bio value
 #   (now delete Alice in Ghost admin: Settings > Staff > Alice Parker > ... > Delete user)
 #   ./demo.sh check   scans every layer and shows how much of Alice's data Ghost still holds
-#   ./demo.sh backup  prints Alice's profile from the hidden backup file Ghost keeps
+#   ./demo.sh backup  prints Alice's profile (incl. password hash) from the hidden backup file Ghost keeps
+#   ./demo.sh photo   prints the public URLs of Alice's profile and cover photo
 set -e
 cd "$(dirname "$0")"
 OUT=results/demo
@@ -23,12 +24,16 @@ check)
   python3 scanner/scan.py "$REG" after-delete "$OUT/scan.json" >/dev/null 2>&1 || { echo "scan failed: run python3 scanner/scan.py $REG after-delete $OUT/scan.json"; exit 1; }
   python3 scanner/report.py "$REG" "$OUT/scan.json" | grep -E "^Held by|still observable" | sed 's/^/  /'
   echo
-  echo "Next: ./demo.sh backup"
+  echo "Next: ./demo.sh backup   and   ./demo.sh photo"
   ;;
 backup)
   # Alice's profile as it sits in the backup file Ghost wrote when she was deleted.
-  python3 -c "import json,glob; [print(f, *[u[k] for k in ('name','email','bio','location','website')], sep=chr(10)) for f in glob.glob('harness/state/content/data/*.json') for u in json.load(open(f))['data']['users'] if u['name']=='Alice Parker']"
+  python3 -c "import json,glob; [print(f, *[u[k] for k in ('name','email','password','bio','location','website')], sep=chr(10)) for f in glob.glob('harness/state/content/data/*.json') for u in json.load(open(f))['data']['users'] if u['name']=='Alice Parker']"
+  ;;
+photo)
+  # Public URLs of Alice's uploaded profile and cover photos (open them after deleting her).
+  python3 -c "import json,sys; [print(u) for u in json.load(open(sys.argv[1]))['extra']['images'][:2]]" "$REG"
   ;;
 *)
-  sed -n 2,6p "$0"; exit 1 ;;
+  sed -n 2,7p "$0"; exit 1 ;;
 esac

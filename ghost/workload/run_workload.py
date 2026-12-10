@@ -75,6 +75,16 @@ def txt(prefix, reg, user, dtype):
     return tok(reg, user, dtype) if DEMO else f"{prefix} {tok(reg, user, dtype)}"
 
 
+DEMO_IMAGES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "demo_images")
+
+
+def upload(st, reg, user, dtype, purpose="image"):
+    """Upload an image whose file name is the canary; demo mode uses a real picture."""
+    name = f"{tok(reg, user, dtype)}.png"
+    data = open(os.path.join(DEMO_IMAGES, name), "rb").read() if DEMO else None
+    return st.upload_image(name, purpose, data)
+
+
 def email_for(reg, user):
     return f"{tok(reg, user, 'em')}@example.com"
 
@@ -121,8 +131,8 @@ def populate(reg_path):
     a, a_email = invite_staff(owner, reg, "a", "Author")
     b, _ = invite_staff(owner, reg, "b", "Author")
 
-    pi = a.upload_image(f"{tok(reg, 'a', 'pi')}.png", "profile_image")
-    ci = a.upload_image(f"{tok(reg, 'a', 'ci')}.png")
+    pi = upload(a, reg, "a", "pi", "profile_image")
+    ci = upload(a, reg, "a", "ci")
     a.put(f"/users/{a.me['id']}/", {"users": [{
         "bio": txt("Bio", reg, "a", "bi"),
         "location": txt("City", reg, "a", "lo"),
@@ -130,7 +140,7 @@ def populate(reg_path):
         "profile_image": pi, "cover_image": ci}]})
 
     # A writes a post, saves an earlier revision, then edits the revision text away.
-    img = a.upload_image(f"{tok(reg, 'a', 'im')}.png")
+    img = upload(a, reg, "a", "im")
     title, body, rev = txt("Post", reg, "a", "pt"), txt("Body", reg, "a", "pb"), txt("First draft", reg, "a", "rv")
     post = a.post("/posts/?formats=lexical", {"posts": [{
         "title": title, "lexical": lexical(rev, body),
