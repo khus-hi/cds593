@@ -19,7 +19,7 @@ setup)
 check)
   # Alice was deleted in the browser, so record that in the registry for the report.
   python3 -c "import json,sys; r=json.load(open(sys.argv[1])); r['deleted']=['a']; json.dump(r, open(sys.argv[1],'w'), indent=2)" "$REG"
-  python3 scanner/scan.py "$REG" after-delete "$OUT/scan.json" >/dev/null
+  python3 scanner/scan.py "$REG" after-delete "$OUT/scan.json" >/dev/null 2>&1 || { echo "scan failed: run python3 scanner/scan.py $REG after-delete $OUT/scan.json"; exit 1; }
   python3 scanner/report.py "$REG" "$OUT/scan.json" | grep -E "^Held by|still observable" | sed 's/^/  /'
   BIO=$(python3 -c "import json,sys; print(next(t for t,m in json.load(open(sys.argv[1]))['tokens'].items() if m['user']=='a' and m['type']=='bi'))" "$REG")
   echo
