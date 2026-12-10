@@ -11,9 +11,9 @@ Accounts
           n      member, replies to M and is replied to by M, stays active
           p      member, likes M's comment, stays active
 
-Demo mode (DEMO_NAMES=1) gives the users readable names, e.g. A = "Alice Parker",
-M = "Maya Chen". The name itself then is the user's "nm" canary (unique in a fresh
-run); every other canary keeps the usual token format, so the scanner works unchanged.
+Demo mode (DEMO_NAMES=1) uses readable, realistic values instead of random tokens
+(A = "Alice Parker", M = "Maya Chen", see DEMO_VALUES). Each value is still unique in a
+fresh run, so the scanner works unchanged. The normal mode keeps the shared token format.
 """
 import json
 import os
@@ -28,19 +28,55 @@ OWNER_EMAIL = "owner@example.com"
 PASSWORD = "tq8-Vexl-ruby-Zoom-41"
 
 DEMO = os.environ.get("DEMO_NAMES") == "1"
-# user -> (display name, email prefix)
-DEMO_NAMES = {"a": ("Alice Parker", "alice"), "b": ("Ben Ortiz", "ben"), "m": ("Maya Chen", "maya"),
-              "n": ("Noah Kim", "noah"), "p": ("Priya Shah", "priya")}
-DEMO_RENAMED_M = "Maya R. Chen"   # must not contain "Maya Chen", so the two canaries stay distinct
+# Demo mode: readable values instead of random tokens. Each value is itself the canary
+# for that (user, data type), so it must be unique in a fresh run and must not contain
+# another value (the scanner matches case-insensitive substrings).
+DEMO_VALUES = {
+    ("a", "nm"): "Alice Parker",
+    ("a", "em"): "alice.parker",
+    ("a", "bi"): "Food writer from Vermont who bakes sourdough every Sunday.",
+    ("a", "lo"): "Burlington, Vermont",
+    ("a", "ws"): "aliceparkerbakes",
+    ("a", "pi"): "alice-parker-headshot",
+    ("a", "ci"): "vermont-kitchen-cover",
+    ("a", "im"): "sourdough-loaf-photo",
+    ("a", "pt"): "My Sunday Sourdough Routine",
+    ("a", "pb"): "Start the levain the night before and let it rise slowly.",
+    ("a", "rv"): "Early draft: I used to bake with store-bought yeast.",
+    ("a", "dr"): "Unpublished idea: a beginner's guide to rye starters.",
+    ("a", "ca"): "Our joint review of the best bakeries in New England.",
+    ("b", "nm"): "Ben Ortiz",
+    ("b", "em"): "ben.ortiz",
+    ("m", "nm"): "Maya Chen",
+    ("m", "em"): "maya.chen",
+    ("m", "rf"): "mayasbookclub",
+    ("m", "un"): "Maya R. Chen",
+    ("m", "nt"): "VIP reader, asked about student pricing.",
+    ("m", "lb"): "Book club",
+    ("m", "cm"): "Loved this recipe, trying it this weekend!",
+    ("m", "rp"): "Thanks Noah, I will report back.",
+    ("n", "nm"): "Noah Kim",
+    ("n", "em"): "noah.kim",
+    ("n", "rf"): "noahreads",
+    ("n", "cm"): "Great tips, my starter finally works.",
+    ("n", "rp"): "Same here Maya, let us know how it goes.",
+    ("p", "nm"): "Priya Shah",
+    ("p", "em"): "priya.shah",
+    ("p", "rf"): "priyacooks",
+}
 
 
-def name_token(reg, user):
-    return reg.token(user, "nm", DEMO_NAMES[user][0] if DEMO else None)
+def tok(reg, user, dtype):
+    return reg.token(user, dtype, DEMO_VALUES[(user, dtype)] if DEMO else None)
+
+
+def txt(prefix, reg, user, dtype):
+    """Canary as free text: "<prefix> <token>" normally, just the readable value in demo mode."""
+    return tok(reg, user, dtype) if DEMO else f"{prefix} {tok(reg, user, dtype)}"
 
 
 def email_for(reg, user):
-    tok = reg.token(user, "em")
-    return f"{DEMO_NAMES[user][1]}.{tok}@example.com" if DEMO else f"{tok}@example.com"
+    return f"{tok(reg, user, 'em')}@example.com"
 
 
 def setup_site():
@@ -59,7 +95,7 @@ def setup_site():
 
 def invite_staff(owner, reg, user, role_name):
     email = email_for(reg, user)
-    name = name_token(reg, user) if DEMO else f"Test {name_token(reg, user)}"
+    name = txt("Test", reg, user, "nm")
     roles = owner.get("/roles/?permissions=assign")["roles"]
     role_id = next(r["id"] for r in roles if r["name"] == role_name)
     owner.post("/invites/", {"invites": [{"email": email, "role_id": role_id}]})
@@ -85,23 +121,23 @@ def populate(reg_path):
     a, a_email = invite_staff(owner, reg, "a", "Author")
     b, _ = invite_staff(owner, reg, "b", "Author")
 
-    pi = a.upload_image(f"{reg.token('a', 'pi')}.png", "profile_image")
-    ci = a.upload_image(f"{reg.token('a', 'ci')}.png")
+    pi = a.upload_image(f"{tok(reg, 'a', 'pi')}.png", "profile_image")
+    ci = a.upload_image(f"{tok(reg, 'a', 'ci')}.png")
     a.put(f"/users/{a.me['id']}/", {"users": [{
-        "bio": f"Bio {reg.token('a', 'bi')}",
-        "location": f"City {reg.token('a', 'lo')}",
-        "website": f"https://{reg.token('a', 'ws')}.example.org",
+        "bio": txt("Bio", reg, "a", "bi"),
+        "location": txt("City", reg, "a", "lo"),
+        "website": f"https://{tok(reg, 'a', 'ws')}.example.org",
         "profile_image": pi, "cover_image": ci}]})
 
     # A writes a post, saves an earlier revision, then edits the revision text away.
-    img = a.upload_image(f"{reg.token('a', 'im')}.png")
-    title_tok, body_tok, rev_tok = reg.token("a", "pt"), reg.token("a", "pb"), reg.token("a", "rv")
+    img = a.upload_image(f"{tok(reg, 'a', 'im')}.png")
+    title, body, rev = txt("Post", reg, "a", "pt"), txt("Body", reg, "a", "pb"), txt("First draft", reg, "a", "rv")
     post = a.post("/posts/?formats=lexical", {"posts": [{
-        "title": f"Post {title_tok}", "lexical": lexical(f"First draft {rev_tok}", f"Body {body_tok}"),
+        "title": title, "lexical": lexical(rev, body),
         "status": "draft", "authors": [{"id": a.me["id"]}]}]})["posts"][0]
     time.sleep(1)
     post = a.put(f"/posts/{post['id']}/?formats=lexical&save_revision=1", {"posts": [{
-        "lexical": lexical(f"Body {body_tok}", image_url=img),
+        "lexical": lexical(body, image_url=img),
         "updated_at": post["updated_at"]}]})["posts"][0]
     # Authors cannot publish; the owner publishes A's post (normal editorial flow).
     post = owner.get(f"/posts/{post['id']}/")["posts"][0]
@@ -111,13 +147,13 @@ def populate(reg_path):
 
     # A's unpublished draft.
     draft = a.post("/posts/?formats=lexical", {"posts": [{
-        "title": "Draft", "lexical": lexical(f"Draft {reg.token('a', 'dr')}"), "status": "draft",
+        "title": "Draft", "lexical": lexical(txt("Draft", reg, "a", "dr")), "status": "draft",
         "authors": [{"id": a.me["id"]}]}]})["posts"][0]
     reg.identifier("a", "draft post id", draft["id"])
 
     # Co-authored post (A and B), published by owner.
     co = owner.post("/posts/?formats=lexical", {"posts": [{
-        "title": "Co-authored", "lexical": lexical(f"Joint {reg.token('a', 'ca')}"), "status": "published",
+        "title": "Co-authored", "lexical": lexical(txt("Joint", reg, "a", "ca")), "status": "published",
         "authors": [{"id": b.me["id"]}, {"id": a.me["id"]}]}]})["posts"][0]
 
     # A asks for a password reset (produces mail addressed to A).
@@ -128,8 +164,7 @@ def populate(reg_path):
     members = {}
     for u in ("m", "n", "p"):
         email = email_for(reg, u)
-        name = name_token(reg, u) if DEMO else f"Reader {name_token(reg, u)}"
-        mem = Member(email, name, f"https://{reg.token(u, 'rf')}.example.net/")
+        mem = Member(email, txt("Reader", reg, u, "nm"), f"https://{tok(reg, u, 'rf')}.example.net/")
         members[u] = mem
         reg.identifier(u, "email", email)
         reg.identifier(u, "member uuid", mem.me["uuid"])
@@ -143,19 +178,18 @@ def populate(reg_path):
         mem.id = row["id"]
         reg.identifier(u, "member id", row["id"])
 
-    m.api("PUT", "/member/", {"name": reg.token("m", "un", DEMO_RENAMED_M) if DEMO
-                              else f"Renamed {reg.token('m', 'un')}"})
+    m.api("PUT", "/member/", {"name": txt("Renamed", reg, "m", "un")})
     owner.put(f"/members/{m.id}/", {"members": [{
-        "note": f"Note {reg.token('m', 'nt')}", "labels": [{"name": f"label {reg.token('m', 'lb')}"}]}]})
+        "note": txt("Note", reg, "m", "nt"), "labels": [{"name": txt("label", reg, "m", "lb")}]}]})
 
     c_m = m.api("POST", "/comments/", {"comments": [{
-        "post_id": post["id"], "html": f"<p>Comment {reg.token('m', 'cm')}</p>"}]})["comments"][0]
+        "post_id": post["id"], "html": f"<p>{txt('Comment', reg, 'm', 'cm')}</p>"}]})["comments"][0]
     c_n = n.api("POST", "/comments/", {"comments": [{
-        "post_id": post["id"], "html": f"<p>Comment {reg.token('n', 'cm')}</p>"}]})["comments"][0]
+        "post_id": post["id"], "html": f"<p>{txt('Comment', reg, 'n', 'cm')}</p>"}]})["comments"][0]
     r_n = n.api("POST", "/comments/", {"comments": [{
-        "post_id": post["id"], "parent_id": c_m["id"], "html": f"<p>Reply {reg.token('n', 'rp')}</p>"}]})["comments"][0]
+        "post_id": post["id"], "parent_id": c_m["id"], "html": f"<p>{txt('Reply', reg, 'n', 'rp')}</p>"}]})["comments"][0]
     r_m = m.api("POST", "/comments/", {"comments": [{
-        "post_id": post["id"], "parent_id": c_n["id"], "html": f"<p>Reply {reg.token('m', 'rp')}</p>"}]})["comments"][0]
+        "post_id": post["id"], "parent_id": c_n["id"], "html": f"<p>{txt('Reply', reg, 'm', 'rp')}</p>"}]})["comments"][0]
     p.api("POST", f"/comments/{c_m['id']}/like/")
     m.api("POST", f"/comments/{c_n['id']}/like/")
     for cid in (c_m["id"], r_m["id"]):

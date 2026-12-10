@@ -3,6 +3,7 @@
 #   ./demo.sh setup   fresh Ghost + demo users; prints the admin login and Alice's bio value
 #   (now delete Alice in Ghost admin: Settings > Staff > Alice Parker > ... > Delete user)
 #   ./demo.sh check   scans every layer and shows how much of Alice's data Ghost still holds
+#   ./demo.sh backup  prints Alice's profile from the hidden backup file Ghost keeps
 set -e
 cd "$(dirname "$0")"
 OUT=results/demo
@@ -21,10 +22,13 @@ check)
   python3 -c "import json,sys; r=json.load(open(sys.argv[1])); r['deleted']=['a']; json.dump(r, open(sys.argv[1],'w'), indent=2)" "$REG"
   python3 scanner/scan.py "$REG" after-delete "$OUT/scan.json" >/dev/null 2>&1 || { echo "scan failed: run python3 scanner/scan.py $REG after-delete $OUT/scan.json"; exit 1; }
   python3 scanner/report.py "$REG" "$OUT/scan.json" | grep -E "^Held by|still observable" | sed 's/^/  /'
-  BIO=$(python3 -c "import json,sys; print(next(t for t,m in json.load(open(sys.argv[1]))['tokens'].items() if m['user']=='a' and m['type']=='bi'))" "$REG")
   echo
-  echo "Next: grep -rl $BIO harness/state/content/data/"
+  echo "Next: ./demo.sh backup"
+  ;;
+backup)
+  # Alice's profile as it sits in the backup file Ghost wrote when she was deleted.
+  python3 -c "import json,glob; [print(f, *[u[k] for k in ('name','email','bio','location','website')], sep=chr(10)) for f in glob.glob('harness/state/content/data/*.json') for u in json.load(open(f))['data']['users'] if u['name']=='Alice Parker']"
   ;;
 *)
-  sed -n 2,5p "$0"; exit 1 ;;
+  sed -n 2,6p "$0"; exit 1 ;;
 esac
