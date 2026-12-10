@@ -31,8 +31,14 @@ backup)
   python3 -c "import json,glob; [print(f, *[u[k] for k in ('name','email','password','bio','location','website')], sep=chr(10)) for f in glob.glob('harness/state/content/data/*.json') for u in json.load(open(f))['data']['users'] if u['name']=='Alice Parker']"
   ;;
 photo)
-  # Public URLs of Alice's uploaded profile and cover photos (open them after deleting her).
-  python3 -c "import json,sys; [print(u) for u in json.load(open(sys.argv[1]))['extra']['images'][:2]]" "$REG"
+  # Public URLs of Alice's uploaded profile and cover photos, with the HTTP status Ghost
+  # returns right now (200 = still served). ?v=... skips any copy the browser cached earlier.
+  V=$(date +%s)
+  for U in $(python3 -c "import json,sys; print(*json.load(open(sys.argv[1]))['extra']['images'][:2])" "$REG"); do
+    echo "$(curl -s -o /dev/null -w '%{http_code}' "$U")  $U?v=$V"
+  done
+  FIRST=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['extra']['images'][0])" "$REG")
+  if command -v open >/dev/null 2>&1; then open "$FIRST?v=$V"; fi   # macOS: show the photo in the browser
   ;;
 *)
   sed -n 2,7p "$0"; exit 1 ;;
