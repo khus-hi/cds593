@@ -52,3 +52,10 @@ Dev environment; time fast-forwarded by editing timestamps; jobs run manually; s
 Seed: d/rails runner tmp/seed_users.rb
 Scan: python3 scan.py --tokens tokens.json --phase <PHASE> --app-container discourse_dev --pg-dump-cmd "docker exec -u discourse discourse_dev pg_dump -d discourse_development --data-only" --log-dirs /src/log --upload-dirs /src/public/uploads
 Experiment: python3 experiment.py --tokens tokens.json --target-user bob --admin-user user1 --mode delete_posts --app-container discourse_dev --pg-dump-cmd "<same>" --log-dirs /src/log --upload-dirs /src/public/uploads --rails-dir /src --rails-env development --exec-user discourse --job-timeout 300 --skip-restart
+
+## Checking the 60-day timestamp shift (retention.rb, timecheck.rb)
+- retention.rb back-dates bob's posts 41-44 (updated_at, deleted_at) and upload 12 by 60 days, then runs the retention jobs by hand.
+- timecheck.rb reads the dates back: bob's posts show 8 Oct 2026, 71 days before the check, so the shift took effect.
+- Control: two throwaway posts (user_deleted true, deleted_at empty). DestroyOldDeletionStubs processed the one back-dated by 60 days and left the other alone. So the job reacts to the timestamp.
+- Bob's posts survive because their deleted_at is set, not because the shift failed.
+- Run from ~/discourse with: d/rails runner tmp/timecheck.rb
