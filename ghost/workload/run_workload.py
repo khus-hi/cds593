@@ -63,7 +63,7 @@ def populate(reg_path):
     reg = Registry("gh")
     owner = setup_site()
 
-    # ---------------- staff user A (to be deleted) and B ----------------
+    # staff users A (gets deleted) and B
     a, a_email = invite_staff(owner, reg, "a", "Author")
     b, _ = invite_staff(owner, reg, "b", "Author")
 
@@ -106,7 +106,7 @@ def populate(reg_path):
     requests.post(ADMIN + "/authentication/password_reset/", headers={"Origin": GHOST},
                   json={"password_reset": [{"email": a_email}]})
 
-    # ---------------- members M (to be deleted), N, P ----------------
+    # members M (gets deleted), N and P
     members = {}
     for u in ("m", "n", "p"):
         email = f"{reg.token(u, 'em')}@example.com"

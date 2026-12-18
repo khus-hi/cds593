@@ -1,23 +1,14 @@
-"""Canary-token design (shared format, meant to be reused for Discourse).
+"""Canary token format (same format is used for Discourse).
 
-A token looks like   cnry-gh-a-pt-3f9c1e   but is written without separators:
+A token is cnry + app code + user letter + data type code + 6 random hex chars,
+e.g. cnryghapt3f9c1e = Ghost, user a, published post title.
 
-    cnry  gh   a     pt    3f9c1e
-    |     |    |     |     +-- 6 random hex chars (unique per run)
-    |     |    |     +-------- data-type code (see DATA_TYPES)
-    |     |    +-------------- user letter (a, b, m, n, ...)
-    |     +------------------- app code: gh = Ghost, dc = Discourse
-    +------------------------- fixed prefix, never occurs in real data
+We only use lowercase letters and digits with no separators so the token doesn't get
+changed by slugs, lowercasing, URL encoding or HTML escaping. Each user + data type gets
+its own token, so when we find one we know whose data it was and what kind.
 
-Design choices:
-  * lowercase a-z0-9 only, so the token survives slugification, case folding,
-    URL encoding, JSON/HTML escaping and Lexical/Mobiledoc serialisation unchanged;
-  * no separators, so a slug like "my-cnryghapt3f9c1e-post" still contains it verbatim;
-  * every (user, data type) pair gets its own token, so any hit tells us *whose*
-    data of *which kind* survived, not just "something survived".
-
-Besides tokens, the scanner also searches for each user's identifiers that the
-app generates itself (internal id, uuid, email), which cannot carry a canary.
+The scanner also looks for ids that Ghost generates itself (user id, uuid, email),
+since those can't contain a token.
 """
 import json
 import secrets

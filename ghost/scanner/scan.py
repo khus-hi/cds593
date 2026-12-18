@@ -1,19 +1,16 @@
-"""Trace scanner: look for every canary token and user identifier in every storage layer.
+"""Searches every storage layer for the canary tokens and user ids.
 
     python scan.py <registry.json> <label> <out.json>
 
-Layers scanned (Ghost harness):
-  db            logical dump of the live MySQL database, one row per line
-  binlog        MySQL binary log, decoded row images (INSERT/UPDATE/DELETE)
-  innodb_raw    raw bytes of InnoDB files: table spaces, system/undo tablespaces,
-                redo log, doublewrite buffer (finds deleted-but-not-overwritten rows)
-  content       Ghost content directory: file names and file contents
-                (images, data/ exports and backups, logs, settings)
-  stdout        Ghost container stdout/stderr (what `docker logs` / a log shipper keeps)
-  mail          every message Ghost sent, as captured by Mailpit
-  public_web    unauthenticated HTTP: home, RSS, sitemaps, author page, post page,
-                uploaded image URLs, public comments API
-  admin_api     what the Ghost admin UI shows: posts, users, members, history log
+Layers:
+  db          mysqldump of the live database
+  binlog      MySQL binary log (decoded insert/update/delete rows)
+  innodb_raw  raw bytes of the InnoDB files (finds deleted rows that weren't overwritten yet)
+  content     Ghost content folder: file names and contents (images, backups, logs)
+  stdout      Ghost container output (docker logs)
+  mail        all emails Ghost sent, from Mailpit
+  public_web  public pages without logging in: home, RSS, sitemaps, posts, images, comments API
+  admin_api   what the admin UI shows: posts, users, members, history log
 """
 import hashlib
 import json

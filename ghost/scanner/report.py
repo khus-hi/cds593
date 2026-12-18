@@ -1,10 +1,9 @@
-"""Compare scans and summarise what survives for the deleted users.
+"""Makes the summary tables from the scans.
 
     python report.py <registry.json> <scan1.json> <scan2.json> ... > summary.md
 
-For every deleted user, prints (a) a layer x phase matrix of how many distinct
-needles (tokens + identifiers) are present, and (b) the surviving locations
-per needle in the last scan, plus the metrics from the proposal.
+For each deleted user: how many tokens/ids are found per layer and phase, and where
+each one still is in the last scan.
 """
 import json
 import sys
