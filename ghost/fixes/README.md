@@ -2,7 +2,7 @@
 
 Fixes for the four traces classified as bugs or non-compliant (see `../CLASSIFICATION.md`, rows 1-4).
 `deletion-fixes.patch` is the unified diff against Ghost 5.130.6; `src/` holds the patched files,
-and `Dockerfile` layers them onto the official `ghost:5-alpine` image.
+and `Dockerfile` layers them onto the official `ghost:5.130.6-alpine` image.
 
 | Fix | Trace | Change |
 |---|---|---|

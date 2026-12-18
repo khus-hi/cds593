@@ -1,0 +1,3 @@
+requests
+mysql-replication>=1.0
+cryptography
