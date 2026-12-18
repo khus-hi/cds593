@@ -1,8 +1,6 @@
-# Ghost deletion-audit harness.
-# Mirrors Ghost's official Docker deployment (Ghost 5 + MySQL 8, MySQL defaults kept,
-# including the binary log) and adds Mailpit so outgoing mail (invites, magic links,
-# notifications) is captured as one more place user data can end up.
-# Every storage layer is bind-mounted under ./state so the scanner can read it directly.
+# Ghost + MySQL 8 (default settings, binlog on) like the official Docker setup,
+# plus Mailpit to catch the emails Ghost sends. Everything is mounted under ./state
+# so the scanner can read the files directly.
 
 services:
   mysql:

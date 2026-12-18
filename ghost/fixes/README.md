@@ -1,19 +1,19 @@
-# Fixes to Ghost's deletion path
+# Ghost fixes
 
-Fixes for the four traces classified as bugs or non-compliant (see `../CLASSIFICATION.md`, rows 1-4).
-`deletion-fixes.patch` is the unified diff against Ghost 5.130.6; `src/` holds the patched files,
-and `Dockerfile` layers them onto the official `ghost:5.130.6-alpine` image.
+These fix the four traces we classified as bugs or non-compliant (rows 1-4 in `../CLASSIFICATION.md`).
+`deletion-fixes.patch` is the diff against Ghost 5.130.6, `src/` has the changed files, and the
+`Dockerfile` copies them on top of the official `ghost:5.130.6-alpine` image.
 
-| Fix | Trace | Change |
+| fix | problem | where |
 |---|---|---|
-| Destroy sessions | bug: `sessions` rows outlived the user | `services/Users.js` + `destroyUserSessions()` |
-| Delete orphaned images | bug: profile/cover images still served | `services/Users.js` + `deleteOrphanedImages()` |
-| Backup retention | non-compliant: pre-deletion backup kept forever | `services/Users.js` + `pruneDeletionBackups()`; config `privacy:deletionBackupRetentionDays` (default 0) |
-| Scrub history log | non-compliant: name/email kept in `actions` | `services/Users.js`, `api/endpoints/members.js`, `models/base/plugins/actions.js` + `scrubActions()` |
+| delete sessions | `sessions` rows stayed after the user was deleted | `services/Users.js`, `destroyUserSessions()` |
+| delete unused images | profile/cover images were still served | `services/Users.js`, `deleteOrphanedImages()` |
+| remove the backup | the backup made before deletion was never removed | `services/Users.js`, `pruneDeletionBackups()`, setting `privacy:deletionBackupRetentionDays` (default 0) |
+| clean the history log | name/email stayed in `actions` | `services/Users.js`, `api/endpoints/members.js`, `models/base/plugins/actions.js`, `scrubActions()` |
 
-Size: 33 lines changed in 3 existing Ghost files, plus one new 157-line helper
+In total it's 33 changed lines in 3 Ghost files plus one new file of 157 lines
 (`services/privacy/deletion-cleanup.js`).
 
-Re-run the audit on the patched build:
+To run the audit on the patched build:
 
     PATCHED=1 ./run_audit.sh results/patched 600

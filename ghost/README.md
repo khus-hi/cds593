@@ -1,95 +1,96 @@
-# Ghost deletion audit (Khushi's part of "What Survives Account Deletion?")
+# Ghost deletion audit
 
-Reproducible audit of what Ghost 5.130 (Node.js + MySQL 8) leaves behind after a staff
-user and a member are deleted through Ghost's own delete buttons.
+This is my (Khushi's) part of the project. It checks what Ghost 5.130 (Node.js + MySQL 8)
+still has after a staff user and a member are deleted with Ghost's own delete buttons.
 
-## Reproducing the results
+## How to reproduce
 
-### Requirements
+### What you need
 
-* Docker with Compose v2 (`docker compose ...`): Docker Desktop on macOS, or Docker Engine on Linux.
-* Python 3.10 or newer, plus `pip install -r requirements.txt` (`requests`, `mysql-replication>=1.0`, `cryptography`).
-* `curl`, and free local ports **2368** (Ghost), **3306** (MySQL) and **8025** (Mailpit).
-* About 2 GB of disk for the images and state.
-* **Linux only:** MySQL's data directory under `harness/state/mysql` belongs to the container's
-  `mysql` user. Run the audit with `sudo -E` (or make that folder readable), otherwise the
-  `innodb_raw` layer silently comes back empty. macOS needs nothing extra.
+- Docker with Compose v2 (Docker Desktop on Mac, or Docker Engine on Linux)
+- Python 3.10+ and `pip install -r requirements.txt`
+- `curl`, and ports 2368 (Ghost), 3306 (MySQL) and 8025 (Mailpit) free
+- around 2 GB of disk space
 
-Everything runs from this `ghost/` folder. Each run wipes `harness/state/` and starts a fresh stack.
+On Linux, the MySQL files in `harness/state/mysql` are owned by the container's mysql
+user, so run the audit with `sudo -E` (or make that folder readable). If you don't, the
+`innodb_raw` layer just comes back empty without an error. On a Mac this isn't an issue.
 
-### 1. Baseline (unmodified Ghost), about 12 minutes
+Run everything from this `ghost/` folder. Every run deletes `harness/state/` and starts fresh.
+
+### 1. Baseline run (~12 min)
 
     pip install -r requirements.txt
     ./run_audit.sh results/myrun 600
 
-This starts Ghost 5.130.6 + MySQL 8.0 + Mailpit, creates the owner, staff users A and B and
-members M, N and P with canary data, scans (t0), deletes A and M through Ghost's own Admin API
-(t1), waits 600 s (t2), restarts MySQL and Ghost (t3), and writes `results/myrun/summary.md`.
+This starts Ghost 5.130.6, MySQL 8.0 and Mailpit, creates the owner, staff users A and B and
+members M, N and P, and fills in their data with tokens. Then it scans (t0), deletes A and M
+through the Admin API and scans again (t1), waits 600 s (t2), restarts MySQL and Ghost (t3),
+and writes `results/myrun/summary.md`.
 
-### 2. Patched Ghost, about 12 minutes
+### 2. Patched run (~12 min)
 
     PATCHED=1 ./run_audit.sh results/mypatched 600
 
-This builds `fixes/Dockerfile` (our changed files on top of `ghost:5.130.6-alpine`) and runs the
-same audit. The patch itself is `fixes/deletion-fixes.patch`.
+Same thing, but it first builds `fixes/Dockerfile`, which copies our changed files on top of
+`ghost:5.130.6-alpine`. The actual diff is in `fixes/deletion-fixes.patch`.
 
-### 3. The 24-hour scan (optional, needs a day)
+### 3. 24 hour scan (optional)
 
-`run_audit.sh` leaves the stack running. Do not run it again (that wipes the state). At least
-24 hours after the deletion time the run prints:
+The stack keeps running after `run_audit.sh` finishes, so don't run it again or the state gets
+wiped. Wait at least 24 hours after the deletion time it printed, then:
 
     python3 scanner/scan.py results/myrun/registry.json t4-24h results/myrun/scan-t4-24h.json
     python3 scanner/report.py results/myrun/registry.json results/myrun/scan-t0-before.json \
         results/myrun/scan-t1-immediate.json results/myrun/scan-t2-after-jobs.json \
         results/myrun/scan-t3-after-restart.json results/myrun/scan-t4-24h.json > results/myrun/summary.md
 
-### 4. Compare with our results
+### 4. Checking against our numbers
 
-Canary tokens and database ids are random in every run, so the strings differ, but the counts
-should match ours:
+The tokens and ids are random every run so the actual strings will be different, but the
+counts should come out the same:
 
-| run | our summary | application-held tokens after deletion (user A / member M) |
+| run | our summary | tokens still held by the app after deletion (A / M) |
 |---|---|---|
-| baseline | `results/baseline/summary.md` | A 13/13 (6/13 public), M 7/8 (2/8 public) |
+| baseline | `results/baseline/summary.md` | A 13/13 (6 public), M 7/8 (2 public) |
 | baseline, 24 h | `results/baseline-24h/summary.md` | same as t3 |
-| patched | `results/patched/summary.md` | A 8/13 (4/13 public), M 6/8 (2/8 public) |
+| patched | `results/patched/summary.md` | A 8/13 (4 public), M 6/8 (2 public) |
 
-Each summary has a per-layer table per user and phase, and lists where every surviving token
-was found. `CLASSIFICATION.md` explains each surviving trace.
+`CLASSIFICATION.md` goes through each thing that survived and why.
 
-### Stop and clean up
+### Cleaning up
 
     cd harness && docker compose down -v && rm -rf state
 
-## Layout
+## Files
 
 | path | what |
 |---|---|
-| `harness/docker-compose.yml` | Ghost 5 + MySQL 8 (defaults, binlog on) + Mailpit; all state bind-mounted under `harness/state/` |
-| `harness/reset.sh` | wipe state and start a fresh stack |
-| `workload/canary.py` | canary-token format (shared design, app code `gh`/`dc`) |
-| `workload/run_workload.py` | `populate`: owner + staff A, B + members M, N, P with canary data; `delete`: deletes A and M |
-| `scanner/scan.py` | scans 8 layers: db, binlog, innodb_raw, content, stdout, mail, public_web, admin_api |
-| `scanner/report.py` | per-user, per-layer, per-phase tables + proposal metrics |
-| `results/baseline/` | the reference run on unmodified Ghost (registry, 4 scans, summary) |
-| `results/baseline-24h/` | a second baseline run left up for a day, with the 24 h scan (t4) |
-| `results/patched/` | the same audit on Ghost with the fixes |
-| `CLASSIFICATION.md` | every surviving trace classified as policy / non-compliant / bug |
-| `fixes/` | patch for the bugs and non-compliant traces, plus the patched image build |
+| `harness/docker-compose.yml` | Ghost + MySQL (default settings, binlog on) + Mailpit, all data mounted under `harness/state/` |
+| `harness/reset.sh` | wipes the state and starts a new stack |
+| `workload/canary.py` | the token format |
+| `workload/run_workload.py` | `populate` creates the users and their data, `delete` deletes A and M |
+| `scanner/scan.py` | searches the 8 layers: db, binlog, innodb_raw, content, stdout, mail, public_web, admin_api |
+| `scanner/report.py` | turns the scans into the summary tables |
+| `results/baseline/` | our run on normal Ghost |
+| `results/baseline-24h/` | a second baseline run that we left up for a day (has the t4 scan) |
+| `results/patched/` | our run on the patched build |
+| `CLASSIFICATION.md` | what survived and whether it's policy, non-compliant or a bug |
+| `fixes/` | the fixes and the patched image |
 
 ## Scan phases
 
-t0 before deletion · t1 right after · t2 after 10 min (background jobs, InnoDB purge) ·
-t3 after restarting Ghost and MySQL · t4 24 h after deletion.
+t0 before deletion, t1 right after, t2 after 10 minutes (background jobs), t3 after restarting
+Ghost and MySQL, t4 after 24 hours.
 
-The 24 h scan was run on a separate baseline stack (deleted Dec 7, 2026 at 4:15 PM ET,
-scanned Dec 8 at 5:19 PM ET) with `scanner/scan.py <registry> t4-24h <out>`. It is identical
-to t3: user A still has 13/13 tokens held by the app (6/13 public), member M 7/8 (2/8 public),
-and M's magic-link tokens are still in the database. See `results/baseline-24h/summary.md`.
-The patched build was scanned through t3 only.
+We did the 24 h scan on a separate baseline run (deleted Dec 7 at 4:15 PM ET, scanned Dec 8
+at 5:19 PM ET). Nothing changed from t3: A still had 13/13 tokens held by the app (6 public),
+M had 7/8 (2 public), and M's magic-link tokens were still in the database. We only ran the
+patched build up to t3.
 
 ## Notes
 
-* `security__staffDeviceVerification=false` and `server__host=0.0.0.0` are the only
-  departures from the official image defaults (needed for scripted logins / no IPv6).
-* The workload never puts emails into request URLs, so log hits come from Ghost itself.
+- We only changed two settings from the official image: `security__staffDeviceVerification=false`
+  (otherwise Ghost emails a login code and the script can't log in) and `server__host=0.0.0.0`
+  (no IPv6 where we ran it).
+- The workload never puts email addresses in URLs, so anything found in the logs was written by Ghost.
