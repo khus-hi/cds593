@@ -31,7 +31,7 @@ services:
       - "8025:8025"
 
   ghost:
-    image: ghost:5-alpine
+    image: ghost:5.130.6-alpine     # version all results were produced on; the patch targets it
     restart: unless-stopped        # survive MySQL restarts
     depends_on:
       mysql:

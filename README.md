@@ -16,12 +16,13 @@ The canary-token format is shared across both apps; see
 
 ## How to run
 
-Each folder is self-contained and has its own README with full steps.
+Each folder is self-contained, and its README has a step-by-step **Reproducing** section
+(requirements, exact commands, run time, and the numbers you should get).
 
 **Ghost** (needs Docker and Python 3):
 
     cd ghost
-    pip install requests mysql-replication cryptography
+    pip install -r requirements.txt
     ./run_audit.sh results/myrun 600              # unmodified Ghost, ~12 min
     PATCHED=1 ./run_audit.sh results/patched 600  # Ghost with our deletion fixes
 

@@ -3,15 +3,63 @@
 Reproducible audit of what Ghost 5.130 (Node.js + MySQL 8) leaves behind after a staff
 user and a member are deleted through Ghost's own delete buttons.
 
-## Run it
+## Reproducing the results
 
-Needs Docker and Python 3 with `requests`, `mysql-replication`, `cryptography`
-(`pip install requests mysql-replication cryptography`).
+### Requirements
 
-    ./run_audit.sh results/myrun 600                 # fresh stack, workload, scans at 4 points in time
-    PATCHED=1 ./run_audit.sh results/patched 600     # same, on the fixed Ghost build
+* Docker with Compose v2 (`docker compose ...`): Docker Desktop on macOS, or Docker Engine on Linux.
+* Python 3.10 or newer, plus `pip install -r requirements.txt` (`requests`, `mysql-replication>=1.0`, `cryptography`).
+* `curl`, and free local ports **2368** (Ghost), **3306** (MySQL) and **8025** (Mailpit).
+* About 2 GB of disk for the images and state.
+* **Linux only:** MySQL's data directory under `harness/state/mysql` belongs to the container's
+  `mysql` user. Run the audit with `sudo -E` (or make that folder readable), otherwise the
+  `innodb_raw` layer silently comes back empty. macOS needs nothing extra.
 
-`results/myrun/summary.md` holds the per-layer tables. Takes ~12 minutes.
+Everything runs from this `ghost/` folder. Each run wipes `harness/state/` and starts a fresh stack.
+
+### 1. Baseline (unmodified Ghost), about 12 minutes
+
+    pip install -r requirements.txt
+    ./run_audit.sh results/myrun 600
+
+This starts Ghost 5.130.6 + MySQL 8.0 + Mailpit, creates the owner, staff users A and B and
+members M, N and P with canary data, scans (t0), deletes A and M through Ghost's own Admin API
+(t1), waits 600 s (t2), restarts MySQL and Ghost (t3), and writes `results/myrun/summary.md`.
+
+### 2. Patched Ghost, about 12 minutes
+
+    PATCHED=1 ./run_audit.sh results/mypatched 600
+
+This builds `fixes/Dockerfile` (our changed files on top of `ghost:5.130.6-alpine`) and runs the
+same audit. The patch itself is `fixes/deletion-fixes.patch`.
+
+### 3. The 24-hour scan (optional, needs a day)
+
+`run_audit.sh` leaves the stack running. Do not run it again (that wipes the state). At least
+24 hours after the deletion time the run prints:
+
+    python3 scanner/scan.py results/myrun/registry.json t4-24h results/myrun/scan-t4-24h.json
+    python3 scanner/report.py results/myrun/registry.json results/myrun/scan-t0-before.json \
+        results/myrun/scan-t1-immediate.json results/myrun/scan-t2-after-jobs.json \
+        results/myrun/scan-t3-after-restart.json results/myrun/scan-t4-24h.json > results/myrun/summary.md
+
+### 4. Compare with our results
+
+Canary tokens and database ids are random in every run, so the strings differ, but the counts
+should match ours:
+
+| run | our summary | application-held tokens after deletion (user A / member M) |
+|---|---|---|
+| baseline | `results/baseline/summary.md` | A 13/13 (6/13 public), M 7/8 (2/8 public) |
+| baseline, 24 h | `results/baseline-24h/summary.md` | same as t3 |
+| patched | `results/patched/summary.md` | A 8/13 (4/13 public), M 6/8 (2/8 public) |
+
+Each summary has a per-layer table per user and phase, and lists where every surviving token
+was found. `CLASSIFICATION.md` explains each surviving trace.
+
+### Stop and clean up
+
+    cd harness && docker compose down -v && rm -rf state
 
 ## Layout
 
